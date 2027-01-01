@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slicer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath fill='%23e04e1f' stroke='%23e04e1f' d='M8.16 16.3L32 3.88L55.84 16.3L32 28.72Z'/%3E%3Cstyle%3E.s{fill:%2317201f;stroke:%2317201f}@media(prefers-color-scheme:dark){.s{fill:%23e6ebe8;stroke:%23e6ebe8}}%3C/style%3E%3Cpath class='s' d='M3.8 20.26L29 32.86L29 60.5L3.8 47.9ZM35 32.86L60.2 20.26L60.2 31.08L35 43.68ZM35 49.68L60.2 37.08L60.2 47.9L35 60.5Z'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--page:#dbe0dd;--ink:#17201f;--soft:#3f4b48;--line:#b5bfba;--panel:#eef1ef;--well:#d3dad6;--accent:#c8431a}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--page);color:var(--ink);font:15px/1.35 Bahnschrift,"DIN Alternate","Barlow","Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+body{display:grid;grid-template-columns:304px minmax(0,1fr)}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* settings */
+aside{display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.open{margin:16px 16px 4px;padding:11px 14px;border-radius:9px;background:var(--ink);color:#fff;font-size:16px;transition:background .15s,transform .12s}
+.open:hover{background:#2f3c3a}.open:active,.save:active,.pick:active{transform:scale(.98)}
+.from{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 16px 0;font-size:14px;color:var(--soft)}
+.from span{overflow-wrap:anywhere;min-width:0}
+.from button{flex:none;padding:7px 11px;border-radius:8px;background:var(--well);color:var(--ink);transition:background .15s}.from button:hover{background:#c3ccc7}
+form{flex:1;overflow-y:auto;padding:12px 16px 20px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+fieldset{border:0;padding:0;margin-bottom:16px;min-width:0}
+legend,.head{padding:0;margin-bottom:7px;font-weight:600;font-size:16px}
+.head{display:flex;justify-content:space-between}
+.head output{font-weight:400}
+.vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.printers{display:grid;gap:2px}
+.printers label{display:flex;justify-content:space-between;gap:10px;padding:8px 11px;border-radius:7px;cursor:pointer;transition:background .15s}
+.printers span:first-of-type{overflow-wrap:anywhere}
+.printers span:last-child{color:var(--soft);white-space:nowrap}
+.printers label:hover{background:var(--well)}
+.printers label:has(:checked){background:var(--ink);color:#fff}
+.printers label:has(:checked) span:last-child{color:#b9c5c0}
+label:has(.vh:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:2px;padding:3px;border-radius:9px;background:var(--well)}
+.seg label{flex:1 1 auto;padding:7px 4px;border-radius:6px;text-align:center;font-size:14px;cursor:pointer;transition:background .15s,color .15s}
+.seg.many{flex-wrap:wrap}.seg.many label{flex:0 0 42px}
+.seg label:hover{background:#c3ccc7}
+.seg label:has(:checked){background:var(--ink);color:#fff}
+input[type=range]{appearance:none;display:block;width:100%;height:32px;margin:-4px 0 4px;background:none;cursor:pointer;border-radius:6px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--ink) var(--at),#98a5a0 var(--at))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;margin-top:-7px;border-radius:50%;background:var(--ink);transition:transform .15s}
+input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:42px}
+.step{display:flex;align-items:center;border-radius:9px;background:var(--well)}
+.step button{width:36px;height:34px;border-radius:9px;font-size:19px;line-height:1;transition:background .15s}
+.step button:hover{background:#c3ccc7}.step button:disabled{opacity:.35;cursor:default;background:none}
+.step input{width:46px;border:0;background:none;text-align:center;padding:6px 0;border-radius:4px}
+.toggle{cursor:pointer}
+.toggle i{position:relative;width:46px;height:26px;border-radius:13px;background:#98a5a0;transition:background .18s}
+.toggle i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .18s cubic-bezier(.3,1.4,.6,1)}
+.toggle :checked+i{background:var(--ink)}.toggle :checked+i::after{transform:translateX(20px)}
+.toggle:has(:focus-visible){border-radius:6px}
+.turn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.turn button{display:flex;justify-content:space-between;padding:8px 11px;border-radius:8px;background:var(--well);transition:background .15s}
+.turn button:hover{background:#c3ccc7}
+.pickone{display:block;width:100%;padding:9px 12px;border:0;border-radius:9px;background:var(--well);cursor:pointer;transition:background .15s}
+.pickone:hover{background:#c3ccc7}
+@supports (appearance:base-select){
+ .pickone,.pickone::picker(select){appearance:base-select}
+ .pickone{display:flex;align-items:center;justify-content:space-between}
+ .pickone::picker-icon{content:"";width:8px;height:8px;margin:-4px 3px 0 0;border:solid var(--ink);border-width:0 2px 2px 0;rotate:45deg;transition:rotate .18s,margin .18s}
+ .pickone:open::picker-icon{rotate:225deg;margin-top:4px}
+ .pickone::picker(select){margin-top:4px;padding:4px;border:0;border-radius:11px;background:#fff;box-shadow:0 10px 34px #17201f47;opacity:0;translate:0 -6px;transition:opacity .15s,translate .15s,display .15s allow-discrete,overlay .15s allow-discrete}
+ .pickone::picker(select):popover-open{opacity:1;translate:0 0}
+ @starting-style{.pickone::picker(select):popover-open{opacity:0;translate:0 -6px}}
+ .pickone option{display:flex;gap:10px;padding:8px 11px;border-radius:7px;cursor:pointer}
+ .pickone option::checkmark{display:none}
+ .pickone option:hover,.pickone option:focus-visible{background:var(--well);outline:none}
+ .pickone option:checked{background:var(--ink);color:#fff}
+ .pickone option span+span{margin-left:auto;color:var(--soft)}
+ .pickone option:checked span+span{color:#b9c5c0}
+ .pickone selectedcontent span+span{display:none}
+}
+.hint{margin:7px 0 4px;font-size:14px;color:var(--soft)}
+.foot{padding:14px 16px 16px;border-top:1px solid var(--line)}
+.notes{list-style:none;padding:0;font-size:14px}.notes li{margin-bottom:10px}
+.notes li::first-letter{text-transform:uppercase}
+.save{display:block;width:100%;padding:14px;border-radius:10px;background:var(--accent);color:#fff;font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:background .15s,transform .12s}
+.save:hover{background:#ab3611}.save:disabled{background:#c6cec9;color:#56625e;cursor:default;transform:none}
+
+/* stage */
+main{position:relative;min-width:0;overflow:hidden}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s}
+iframe.on{opacity:1}
+iframe.stale{opacity:.22}
+.start.off~.error{top:104px}
+.start{position:absolute;inset:0;display:grid;place-items:center;background:var(--page);overflow:hidden;transition:opacity .2s,visibility .2s}
+.start.off{opacity:0;visibility:hidden}
+.bed{position:absolute;left:50%;top:50%;width:min(72%,82vh);aspect-ratio:1;transform:translate(-50%,-50%) perspective(1500px) rotateX(56deg) rotateZ(-32deg);transition:transform .45s cubic-bezier(.2,.9,.3,1)}
+.bed svg{width:100%;height:100%;overflow:visible}
+.bed .plate{fill:#c3ccc7}.bed .grid{stroke:#b0bbb5;stroke-width:.35;fill:none}
+.bed .edge{fill:none;stroke:var(--accent);stroke-width:1.1;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .5s cubic-bezier(.3,.8,.3,1)}
+.over .bed{transform:translate(-50%,-53%) perspective(1500px) rotateX(48deg) rotateZ(-32deg) scale(1.04)}
+.over .edge{stroke-dashoffset:0}
+.working .edge{stroke-dasharray:34 66;transition:none;animation:trace 1.5s linear infinite}
+@keyframes trace{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.ask{position:relative;display:grid;justify-items:center;gap:18px;padding:24px;text-align:center}
+h1{font-size:clamp(34px,5vw,60px);line-height:1;letter-spacing:-.03em;font-weight:600;text-wrap:balance}
+.pick{padding:12px 22px;border-radius:10px;background:var(--accent);color:#fff;font-size:17px;transition:background .15s,transform .12s}
+.pick:hover{background:#ab3611}
+.kinds{margin-top:-8px;font-size:17px;color:var(--soft)}
+.models{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:620px;max-height:140px;overflow-y:auto;padding:4px}
+.models button{padding:9px 14px;border-radius:8px;background:var(--panel);transition:background .15s;overflow-wrap:anywhere}
+.models button:hover{background:#fff}
+.working .ask>:not(h1){visibility:hidden}.over .ask>:not(h1){opacity:0}  /* still there, or a drop on the button gets lost */
+.bar{position:absolute;left:0;right:0;top:0;height:3px;overflow:hidden;opacity:0;transition:opacity .15s}
+.bar.on{opacity:1;transition-delay:.2s}
+.bar::after{content:"";position:absolute;inset:0;width:34%;background:var(--accent);animation:run 1.1s linear infinite}
+@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.drop{position:absolute;inset:0;display:grid;place-items:center;background:#dbe0ddd9;font-size:clamp(30px,4vw,48px);letter-spacing:-.025em;font-weight:600;box-shadow:inset 0 0 0 4px var(--accent);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility .15s}
+.drop.on{opacity:1;visibility:visible}
+.error{position:absolute;left:50%;top:20px;transform:translateX(-50%);display:flex;align-items:flex-start;gap:14px;width:max-content;max-width:min(560px,calc(100% - 32px));padding:13px 10px 13px 18px;border-radius:11px;background:var(--ink);color:#fff;font-size:16px;box-shadow:0 8px 28px #17201f40;animation:in .2s}
+.error button{flex:none;padding:0 9px;font-size:20px;line-height:1.1;border-radius:6px}.error button:hover{background:#3f4b48}
+@keyframes in{from{opacity:0;transform:translate(-50%,-8px)}}
+@media(max-width:760px){
+ body{grid-template-columns:none;grid-template-rows:minmax(0,58%) minmax(0,1fr)}
+ main{order:-1}.open{margin-top:12px}.foot{padding:10px 16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:0s!important}.over .bed{transform:translate(-50%,-50%) perspective(1500px) rotateX(56deg) rotateZ(-32deg)}
+ .working .edge{animation:pulse 1.5s infinite;stroke-dasharray:none}.bar::after{width:100%;animation:pulse 1.5s infinite}.error{animation:none}@keyframes pulse{50%{opacity:.35}}}
+</style>
+</head>
+<body>
+<aside aria-label="Settings">
+  <button class="open" id="open">Open model</button>
+  <div class="from" id="from" hidden><span id="fromText" aria-live="polite"></span><button type="button" id="fromSwap"></button></div>
+  <form id="form">
+    <fieldset id="platesRow" hidden><legend>Plate</legend><div class="seg" id="plates"></div></fieldset>
+    <fieldset><legend>Printer</legend><div class="printers" id="printers"></div></fieldset>
+    <fieldset><legend id="filamentLabel">Filament</legend>
+      <select class="pickone" id="filament" aria-labelledby="filamentLabel" aria-describedby="filamentHint"><button type="button"><selectedcontent></selectedcontent></button></select>
+      <p class="hint" id="filamentHint"></p>
+      <div class="row"><label for="filament_cost">Price, $ per kg</label><div class="step" data-for="filament_cost" data-by="1"><button type="button" aria-label="Lower price">&minus;</button><input id="filament_cost" inputmode="decimal" data-min="0" data-max="1000"><button type="button" aria-label="Higher price">+</button></div></div></fieldset>
+    <fieldset><legend>Layer height, mm</legend><div class="seg" id="heights"></div></fieldset>
+    <fieldset>
+      <div class="head"><label for="infill">Infill</label><output id="infillOut" for="infill"></output></div>
+      <input type="range" id="infill" min="0" max="100" step="5">
+      <div class="seg" id="patterns" role="radiogroup" aria-label="Infill pattern"></div>
+    </fieldset>
+    <fieldset aria-label="Strength">
+      <div class="row"><label for="walls">Walls</label><div class="step" data-for="walls" data-by="1"><button type="button" aria-label="Fewer walls">&minus;</button><input id="walls" inputmode="numeric" data-min="1" data-max="20"><button type="button" aria-label="More walls">+</button></div></div>
+      <label class="row toggle">Brim<input class="vh" type="checkbox" role="switch" id="brim"><i></i></label>
+    </fieldset>
+    <fieldset><legend>Supports</legend>
+      <div class="seg" id="supportTypes"></div>
+      <label class="row toggle" id="bedOnlyRow">Only from the bed<input class="vh" type="checkbox" role="switch" id="bedOnly"><i></i></label>
+    </fieldset>
+    <fieldset aria-label="Size and rotation">
+      <div class="row"><label for="scale">Scale, %</label><div class="step" data-for="scale" data-by="10"><button type="button" aria-label="Smaller">&minus;</button><input id="scale" inputmode="decimal" data-min="1" data-max="2000"><button type="button" aria-label="Larger">+</button></div></div>
+      <div class="head" style="margin-top:10px;font-weight:400;font-size:15px">Rotate by 90&deg;</div>
+      <div class="turn" id="turn"></div>
+    </fieldset>
+  </form>
+  <div class="foot"><ul class="notes" id="notes" aria-live="polite"></ul><button class="save" id="save" disabled>Save G-code</button></div>
+</aside>
+<main id="main">
+  <section class="start" id="start">
+    <div class="bed" aria-hidden="true"><svg viewBox="0 0 100 100"><rect class="plate" width="100" height="100"/><path class="grid" id="grid"/><rect class="edge" width="100" height="100" pathLength="100"/></svg></div>
+    <div class="ask"><h1 id="title">Drop a model here</h1><p class="kinds">3MF, STL, STEP or OBJ</p><button class="pick" id="pick">Choose a file</button><div class="models" id="models" role="group" aria-label="Models folder"></div></div>
+  </section>
+  <div class="bar" id="bar"></div>
+  <div class="drop" id="drop">Drop to open</div>
+  <div class="error" id="error" role="alert" hidden><p id="errorText"></p><button id="errorClose" aria-label="Dismiss">&times;</button></div>
+</main>
+<input type="file" id="file" accept=".3mf,.stl,.step,.stp,.obj,.mtl" multiple hidden>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+$("grid").setAttribute("d",Array.from({length:21},(_,i)=>`M${i*5} 0V100M0 ${i*5}H100`).join(""));
+let INFO,profile,spool=null,prices={},over={},model="",frame=null,running=false,again=false,opening=0,ready=false,loadedCam="",seenModel="";
+const KIND=/\.(3mf|stl|step|stp|obj)$/i,bare=n=>n.replace(KIND,"").replace(/_/g," ");
+let file=null,plates=1;  // file: the print settings that came with the open model, and what they replaced
+const OWN=["plate","scale","rotate_x","rotate_y","rotate_z"];  // belong to the model, so a new model starts without them
+const get=k=>k==="filament_cost"?prices[spool?.id]??profile[k]:over[k]??profile[k];  // every filament has its own price
+
+async function ask(path,opt){let r;
+  try{r=await fetch(path,opt)}catch{throw Error("The slicer has stopped. Close this window and start slicer.exe again.")}
+  if(!r.ok)throw Error(await r.text()||"Something went wrong in the slicer. Try again.");return r}
+function fail(e){$("errorText").textContent=e.message.replace(/^(?!.{0,160}?\.\w{1,5} (?:is|has|holds|only|could)\b)[a-z]/,c=>c.toUpperCase());$("error").hidden=false}
+const clearFail=()=>$("error").hidden=true;
+$("errorClose").onclick=clearFail;
+
+// ---- settings
+function set(k,v){v=String(v);if(get(k)===v)return;if(k==="filament_cost")prices[spool?.id]=v;else if(v===profile[k])delete over[k];else over[k]=v;render();queue()}
+function radios(box,name,items,key){box.replaceChildren(...items.map(([v,...text])=>{
+  const i=el("input",{type:"radio",name,value:v,className:"vh"});i.onchange=()=>key(v);return el("label",{},i,...text.map(t=>el("span",{textContent:t})))}))}
+function render(){
+  for(const i of document.querySelectorAll("[name=printer]"))i.checked=i.value===profile.id;
+  const h=get("layer_height"),hs=["0.12","0.16","0.2","0.28"];if(!hs.includes(h)){hs.push(h);hs.sort((a,b)=>a-b)}
+  if($("heights").children.length!==hs.length||!$("heights").querySelector(`[value="${h}"]`))radios($("heights"),"height",hs.map(x=>[x,x]),v=>set("layer_height",v));
+  $("heights").querySelector(`[value="${h}"]`).checked=true;
+  $("infill").value=get("infill");$("infill").style.setProperty("--at",get("infill")+"%");$("infillOut").value=get("infill")+"%";
+  const p=$("patterns").querySelector(`[value="${get("infill_pattern")}"]`);if(p)p.checked=true;
+  $("filament").value=spool?.id;$("filamentHint").textContent=spool?`${spool.nozzle} °C, bed ${spool.bed} °C. ${spool.note}`:"";
+  const kind=+get("supports")>0?get("support_type"):"off";$("supportTypes").querySelector(`[value="${kind}"]`).checked=true;
+  $("bedOnlyRow").hidden=kind==="off";$("bedOnly").checked=+get("support_bed_only")>0;
+  $("brim").checked=+get("brim_width")>0;
+  for(const s of document.querySelectorAll(".step")){const i=$(s.dataset.for);i.value=get(i.id);s.firstChild.disabled=+i.value<=+i.dataset.min;s.lastChild.disabled=+i.value>=+i.dataset.max}
+  $("turn").replaceChildrenKeep();
+  $("platesRow").hidden=plates<2;const n=$("plates").querySelector(`[value="${get("plate")}"]`);if(n)n.checked=true;
+  $("from").hidden=!file;if(file){$("fromText").textContent=file.on?"Using the settings saved in this file":"Using your own settings";$("fromSwap").textContent=file.on?"Use mine":"Use the file's"}
+}
+// ---- print settings that come with a 3MF: used right away, and your own come back with the next model
+function useFile(){file.before={};file.spool=spool;
+  for(const[k,v]of Object.entries(file.settings)){file.before[k]=over[k];if(v===profile[k])delete over[k];else over[k]=v}
+  if(file.type&&file.type!==spool?.type)spool=INFO.filaments.find(f=>f.id===file.filament)||spool;
+  file.uses=spool;file.on=true}
+function leaveFile(){if(!file?.on)return;
+  for(const[k,v]of Object.entries(file.settings))if(get(k)===v){if(file.before[k]===undefined)delete over[k];else over[k]=file.before[k]}  // what you changed since stays
+  if(spool===file.uses)spool=file.spool;file.on=false}
+$("fromSwap").onclick=()=>{file.on?leaveFile():useFile();render();queue()};
+$("infill").oninput=e=>set("infill",e.target.value);
+$("bedOnly").onchange=e=>set("support_bed_only",+e.target.checked);
+$("filament").onchange=e=>{spool=INFO.filaments.find(f=>f.id===e.target.value);render();queue()};
+$("brim").onchange=e=>set("brim_width",e.target.checked?5:0);
+$("form").onsubmit=e=>e.preventDefault();
+for(const s of document.querySelectorAll(".step")){const i=$(s.dataset.for),by=+s.dataset.by,
+  put=v=>{v=i.id==="walls"?Math.round(v):Math.round(v*100)/100;if(Number.isFinite(v))set(i.id,Math.min(+i.dataset.max,Math.max(+i.dataset.min,v)));i.value=get(i.id)};
+  s.firstChild.onclick=()=>put(+i.value-by);s.lastChild.onclick=()=>put(+i.value+by);
+  i.onchange=()=>put(i.value.trim()===""?NaN:+i.value.replace(",","."));i.onfocus=()=>i.select();
+  i.onkeydown=e=>{const d={ArrowUp:1,ArrowDown:-1}[e.key];if(d){e.preventDefault();put(+i.value+d*by)}}}
+const turns=["x","y","z"].map(a=>{const v=el("span"),b=el("button",{type:"button"},el("span",{textContent:a.toUpperCase()}),v),k="rotate_"+a;
+  b.onclick=()=>set(k,(+get(k)+90)%360);$("turn").append(b);return()=>{v.textContent=get(k)+"°";b.setAttribute("aria-label",`Rotate 90 degrees around ${a.toUpperCase()}, now ${get(k)}`)}});
+$("turn").replaceChildrenKeep=()=>turns.forEach(f=>f());
+
+// ---- slicing: one at a time, and always once more with the newest settings
+let timer=0;
+function queue(){if(!model)return;ready=false;buttons();clearTimeout(timer);timer=setTimeout(()=>{timer=0;slice()},180)}
+function buttons(){$("save").disabled=!ready||opening>0;$("bar").classList.toggle("on",!!frame&&(running||opening>0));$("start").classList.toggle("working",running||opening>0);
+  $("title").textContent=running||opening?(opening?"Opening ":"Slicing ")+bare(model||"the model"):"Drop a model here"}
+async function slice(){
+  if(running||opening){again=true;return}
+  running=true;again=false;buttons();
+  const body=[`profile=${profile.id}`,`spool=${spool?.id??""}`,`filament_cost=${get("filament_cost")}`,...Object.entries(prices).map(([k,v])=>`price.${k}=${v}`),...Object.entries(over).map(([k,v])=>`${k}=${v}`),
+    ...file?.on?[`before.spool=${file.spool?.id??""}`,...Object.entries(file.settings).filter(([k,v])=>get(k)===v).map(([k])=>`before.${k}=${file.before[k]??""}`)]:[]].join("\n");
+  try{const r=await(await ask("slice",{method:"POST",body})).json();
+    if(!again){clearFail();ready=true;const notes=[...r.notes];if(!r.preview){notes.push(`too many lines to preview. The G-code is ready and prints in ${r.time}`)}
+      $("notes").replaceChildren(...notes.map(t=>el("li",{textContent:t})));if(r.preview)await showPreview();else frame?.classList.add("stale")}}
+  catch(e){if(!again){$("notes").replaceChildren();frame?.classList.add("stale");fail(e)}}
+  running=false;buttons();if(again)slice()}
+const place=()=>model+OWN.map(get)+profile.id;
+function showPreview(){return new Promise(done=>{const f=el("iframe",{title:"Print preview",src:"preview?"+Date.now()}),old=frame;
+  f.onload=()=>{f.onload=null;const w=f.contentWindow;listen(w);
+    try{if(old&&seenModel===model&&old.contentWindow.preview.tinted===w.preview.tinted)w.preview.setMode(old.contentWindow.preview.mode)}catch{}
+    seenModel=model;
+    try{if(old&&loadedCam===place()){const o=old.contentWindow.preview;Object.assign(w.preview.cam,o.cam);Object.assign(w.preview.goal,o.goal)}}catch{}
+    loadedCam=place();frame=f;setTimeout(()=>{f.classList.add("on");$("start").classList.add("off");$("start").inert=true;setTimeout(()=>old?.remove(),220);done()},40)};  // a timer, because animation frames stop while the window is minimised
+  $("bar").before(f)})}
+
+// ---- opening a model
+async function open(name,path,body,colors){
+  if(/\.mtl$/i.test(name))return fail(Error(`${name} only holds colors. Open it together with its .obj file.`));
+  if(!KIND.test(name))return fail(Error(`${name} is not a model this slicer can open. It opens 3MF, STL, STEP and OBJ files.`));
+  const before=model;clearFail();opening++;model=name;if(timer){clearTimeout(timer);timer=0;again=true}buttons();
+  try{if(colors)await ask("colors",{method:"POST",body:colors});
+    const r=await(await ask(path+"?"+encodeURIComponent(name),{method:"POST",body})).json();
+    leaveFile();for(const k of OWN)delete over[k];
+    file=Object.keys(r.settings).length?r:null;if(file)useFile();
+    plates=r.plates;$("plates").classList.toggle("many",plates>6);radios($("plates"),"plate",Array.from({length:plates},(_,i)=>[String(i+1),String(i+1)]),v=>set("plate",v));render();ready=false;opening--;document.title=name+" - Slicer";await slice()}
+  catch(e){opening--;model=before;buttons();fail(e);if(again)slice()}}
+function openFiles(list){const fs=[...list],f=fs.find(f=>KIND.test(f.name))||fs[0],mtl=/\.obj$/i.test(f?.name)&&fs.filter(f=>/\.mtl$/i.test(f.name));
+  if(f&&!opening)open(f.name,"model",f,mtl&&mtl.length?new Blob(mtl.flatMap(m=>[m,"\n"])):null)}
+$("open").onclick=$("pick").onclick=()=>$("file").click();
+$("file").onchange=e=>{openFiles(e.target.files);e.target.value=""};
+let leave=0;
+function listen(w){
+  for(const t of["dragenter","dragover"])w.addEventListener(t,e=>{if(![...e.dataTransfer.types].includes("Files"))return;e.preventDefault();clearTimeout(leave);leave=setTimeout(()=>hover(false),160);hover(true)});
+  w.addEventListener("drop",e=>{e.preventDefault();hover(false);openFiles(e.dataTransfer.files)})}
+function hover(v){$("drop").classList.toggle("on",v&&!!frame);$("start").classList.toggle("over",v&&!frame)}
+listen(window);
+
+// ---- saving
+let saidSaved=0;
+$("save").onclick=async()=>{const name=model.replace(KIND,"")+(plates>1?"_plate"+get("plate"):"")+".gcode";
+  try{let out=null;
+    if(window.showSaveFilePicker){try{out=await showSaveFilePicker({suggestedName:name,types:[{description:"G-code",accept:{"text/plain":[".gcode"]}}]})}catch(e){if(e.name==="AbortError")return}}
+    const blob=await(await ask("gcode")).blob();
+    if(out){const w=await out.createWritable();await w.write(blob);await w.close()}
+    else{const a=el("a",{href:URL.createObjectURL(blob),download:name});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+    $("save").textContent="Saved "+(out?out.name:name);clearTimeout(saidSaved);saidSaved=setTimeout(()=>$("save").textContent="Save G-code",2600)}
+  catch(e){fail(e)}};
+
+// ---- start
+(async()=>{
+  new EventSource("alive");  // the slicer quits when this closes
+  try{INFO=await(await ask("info")).json()}catch(e){return fail(e)}
+  const saved=Object.fromEntries(INFO.saved.split(/\r?\n/).filter(l=>l.includes("=")).map(l=>[l.slice(0,l.indexOf("=")),l.slice(l.indexOf("=")+1)]));
+  profile=INFO.profiles.find(p=>p.id===saved.profile)||INFO.profiles[0];
+  const old=!("spool" in saved);  // settings from before filaments had their own menu
+  spool=INFO.filaments.find(f=>f.id===(old&&/petg/.test(saved.profile)?"petg.ini":saved.spool))||INFO.filaments[0]||null;
+  if(old&&saved.filament_cost)prices[spool?.id]=saved.filament_cost;
+  for(const k in saved)if(k.startsWith("price."))prices[k.slice(6)]=saved[k];
+  $("filament").append(...INFO.filaments.map(f=>el("option",{value:f.id},el("span",{textContent:f.name}),el("span",{textContent:" "+f.nozzle+" °C"}))));
+  $("filament").closest("fieldset").querySelectorAll("select,legend,.hint").forEach(e=>e.hidden=!spool);
+  radios($("supportTypes"),"support",[["off","Off"],["lines","Lines"],["grid","Grid"],["tree","Tree"]],v=>{if(v!=="off")set("support_type",v);set("supports",v==="off"?0:1)});
+  for(const k in saved)if(k in profile&&k!=="id"&&k!=="filament_cost"&&!OWN.includes(k)&&saved[k]!==profile[k])over[k]=saved[k];
+  for(const k in saved)if(k.startsWith("before.")){const n=k.slice(7),v=saved[k];if(n==="spool")spool=INFO.filaments.find(f=>f.id===v)||spool;else if(n in profile){if(v===""||v===profile[n])delete over[n];else over[n]=v}}  // closed with a 3MF open
+  radios($("printers"),"printer",INFO.profiles.map(p=>[p.id,p.printer,`${p.bed_x} × ${p.bed_y}`]),id=>{profile=INFO.profiles.find(p=>p.id===id);render();queue()});
+  radios($("patterns"),"pattern",["gyroid","grid","triangles","lines"].map(p=>[p,p[0].toUpperCase()+p.slice(1)]),v=>set("infill_pattern",v));
+  $("models").append(...INFO.models.map(m=>{const b=el("button",{textContent:bare(m)+(INFO.models.filter(o=>bare(o)===bare(m)).length>1?" "+m.match(KIND)[1].toUpperCase():""),title:m});b.onclick=()=>opening||open(m,"sample");return b}));
+  render();if(INFO.warning)fail(Error(INFO.warning));
+})();
+</script>
+</body>
+</html>

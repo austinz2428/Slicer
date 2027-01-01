@@ -1,0 +1,7 @@
+*.bat text eol=crlf
+*.stl binary
+*.3mf binary
+*.step -text
+*.obj -text
+third_party/** linguist-vendored
+models/** linguist-vendored

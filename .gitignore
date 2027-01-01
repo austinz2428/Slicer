@@ -1,0 +1,17 @@
+# build output
+build/
+step/
+slicer.exe
+slicer.old*.exe
+build.log
+
+# from tools/get_occt.ps1
+third_party/occt/
+
+# made while using the slicer
+out/
+*.gcode
+*_preview.html
+last_settings.ini
+/slicer.ini
+__pycache__/
